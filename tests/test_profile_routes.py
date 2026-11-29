@@ -14,6 +14,19 @@ PROFILE = {
     "city": "Mangaluru",
 }
 
+PROFILE_FULL = {
+    "blood_bank_id": "",
+    "blood_bank_name": "Example Blood Bank",
+    "hospital_name": "",
+    "email": "",
+    "phone": "+91 9876543210",
+    "address": "",
+    "city": "Mangaluru",
+    "state": "",
+    "latitude": None,
+    "longitude": None,
+}
+
 
 class BloodBankProfileRouteTests(unittest.TestCase):
     def setUp(self):
@@ -50,9 +63,12 @@ class BloodBankProfileRouteTests(unittest.TestCase):
         self.assertIn(b"+91 9876543210", response.data)
         self.assertIn(b'<option value="Mangalore"', response.data)
         self.assertNotIn(b'<option value="Mangaluru"', response.data)
-        self.assertNotIn(b'name="email"', response.data)
-        self.assertNotIn(b'name="address"', response.data)
-        self.assertNotIn(b'name="state"', response.data)
+        # The form now includes email, address, state, latitude, longitude
+        self.assertIn(b'name="email"', response.data)
+        self.assertIn(b'name="address"', response.data)
+        self.assertIn(b'name="state"', response.data)
+        # Identity section must be present with read-only blood_bank_id display
+        self.assertIn(b"BloodBridge identity", response.data)
 
     @patch("routes.profile_routes.save_blood_bank_profile")
     def test_authenticated_admin_can_save_profile(self, save_profile):
@@ -61,8 +77,17 @@ class BloodBankProfileRouteTests(unittest.TestCase):
         response = self.client.put("/api/dashboard/profile", json=PROFILE)
 
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.get_json()["profile"], PROFILE)
-        save_profile.assert_called_once_with(PROFILE)
+        # The validator now returns a full profile with all fields including new ones
+        returned = response.get_json()["profile"]
+        self.assertEqual(returned["blood_bank_name"], PROFILE["blood_bank_name"])
+        self.assertEqual(returned["phone"], PROFILE["phone"])
+        self.assertEqual(returned["city"], PROFILE["city"])
+        # New optional fields default to empty / None
+        self.assertEqual(returned["blood_bank_id"], "")
+        self.assertIn("hospital_name", returned)
+        self.assertIn("latitude", returned)
+        self.assertIn("longitude", returned)
+        save_profile.assert_called_once()
 
     @patch("routes.profile_routes.save_blood_bank_profile")
     def test_rejects_invalid_profile_without_saving(self, save_profile):

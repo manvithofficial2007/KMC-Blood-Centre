@@ -46,3 +46,14 @@ class Config:
         if origin.strip()
     ]
 
+    # Blood bank identity — set these in .env to give the portal its own ID
+    BLOOD_BANK_ID = os.getenv("BLOOD_BANK_ID", "")
+    HOSPITAL_NAME = os.getenv("HOSPITAL_NAME", "")
+    BLOOD_BANK_ADDRESS = os.getenv("BLOOD_BANK_ADDRESS", "")
+    BLOOD_BANK_CITY = os.getenv("BLOOD_BANK_CITY", "")
+    BLOOD_BANK_STATE = os.getenv("BLOOD_BANK_STATE", "")
+    BLOOD_BANK_PHONE = os.getenv("BLOOD_BANK_PHONE", "")
+    BLOOD_BANK_EMAIL = os.getenv("BLOOD_BANK_EMAIL", "")
+    BLOOD_BANK_LATITUDE = os.getenv("BLOOD_BANK_LATITUDE", "")
+    BLOOD_BANK_LONGITUDE = os.getenv("BLOOD_BANK_LONGITUDE", "")
+

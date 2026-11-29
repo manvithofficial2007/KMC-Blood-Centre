@@ -4,12 +4,29 @@
 {% block heading %}Blood Bank Profile{% endblock %}
 {% block content %}
 <section class="card">
-  <h2>Profile details</h2>
-  <p>Update the contact information shown to people and services using your public blood bank profile.</p>
+  <h2>Identity</h2>
+  <p>Read-only BloodBridge identity for this blood bank instance. These values are set via environment configuration and identify this bank to the BloodBridge network.</p>
+  <div class="form-grid">
+    <div class="field">
+      <label>Blood Bank ID</label>
+      <input type="text" value="{{ profile.get('blood_bank_id', '') or '(not configured)' }}" readonly style="background:#f7f8fa;color:#57606a;cursor:default">
+    </div>
+    <div class="field">
+      <label>Associated Hospital</label>
+      <input type="text" value="{{ profile.get('hospital_name', '') or '(not configured)' }}" readonly style="background:#f7f8fa;color:#57606a;cursor:default">
+    </div>
+  </div>
+</section>
+
+<section class="card" style="margin-top:16px">
+  <h2>Contact &amp; Location</h2>
+  <p>Update the contact and location information shown to people and services using your public blood bank profile.</p>
   <form id="profileForm">
     <div class="form-grid">
       <div class="field"><label for="blood_bank_name">Blood bank name</label><input id="blood_bank_name" name="blood_bank_name" maxlength="255" value="{{ profile.get('blood_bank_name', '') }}" required></div>
       <div class="field"><label for="phone">Phone number</label><input id="phone" name="phone" type="tel" maxlength="30" value="{{ profile.get('phone', '') }}" required></div>
+      <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" maxlength="255" value="{{ profile.get('email', '') }}"></div>
+      <div class="field"><label for="address">Address</label><input id="address" name="address" maxlength="255" value="{{ profile.get('address', '') }}"></div>
       <div class="field"><label for="city">City</label>
         <select id="city" name="city" required>
           {% for city in ["Mangalore", "Udupi", "Bengaluru", "Mysuru", "Hubballi", "Belagavi", "Shivamogga"] %}
@@ -17,6 +34,9 @@
           {% endfor %}
         </select>
       </div>
+      <div class="field"><label for="state">State</label><input id="state" name="state" maxlength="100" value="{{ profile.get('state', '') }}"></div>
+      <div class="field"><label for="latitude">Latitude</label><input id="latitude" name="latitude" type="number" step="any" placeholder="e.g. 12.8700" value="{{ profile.get('latitude', '') if profile.get('latitude') is not none else '' }}"></div>
+      <div class="field"><label for="longitude">Longitude</label><input id="longitude" name="longitude" type="number" step="any" placeholder="e.g. 74.8420" value="{{ profile.get('longitude', '') if profile.get('longitude') is not none else '' }}"></div>
     </div>
     <div style="margin-top:18px;display:flex;justify-content:flex-end">
       <button type="submit" class="btn" id="saveProfile">Save Profile</button>
@@ -32,8 +52,14 @@ profileForm.addEventListener("submit",async event=>{
   saveButton.setAttribute("aria-busy","true");
   saveButton.textContent="Saving...";
   try{
-    const profile=Object.fromEntries(new FormData(profileForm));
-    await api("/api/dashboard/profile",{method:"PUT",body:JSON.stringify(profile)});
+    const raw=Object.fromEntries(new FormData(profileForm));
+    // Preserve read-only identity fields from the page
+    const payload={
+      ...raw,
+      blood_bank_id: document.querySelector('[name="blood_bank_id"]') ? document.querySelector('[name="blood_bank_id"]').value : "",
+      hospital_name: document.querySelector('[name="hospital_name"]') ? document.querySelector('[name="hospital_name"]').value : "",
+    };
+    await api("/api/dashboard/profile",{method:"PUT",body:JSON.stringify(payload)});
     notify("Blood bank profile saved");
   }catch(error){notify(error.message,true)}
   finally{

@@ -66,3 +66,4 @@ Read-only inventory, availability, and blood-bank profile endpoints are public. 
 curl -H "Authorization: Bearer YOUR_API_SECRET" \
   "http://localhost:5001/api/v1/inventory/availability?blood_group=O%2B&city=Mangaluru"
 ```
+python -m pip install -r requirements.txt; python database\init_db.py; python app.py

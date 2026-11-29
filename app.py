@@ -5,6 +5,7 @@ from config import Config
 from extensions import cors, jwt, limiter
 from database import initialize_schema
 from utils.authentication import initialize_admin
+from services.lifelink_service import initialize_blood_bank_profile
 from routes.auth_routes import auth_bp
 from routes.dashboard_routes import dashboard_bp
 from routes.inventory_routes import inventory_bp
@@ -33,6 +34,7 @@ def create_app():
 
     initialize_schema()
     initialize_admin()
+    initialize_blood_bank_profile()
 
     @app.get("/favicon.ico")
     def favicon():
