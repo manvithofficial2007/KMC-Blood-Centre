@@ -47,13 +47,16 @@ class Config:
     ]
 
     # Blood bank identity — set these in .env to give the portal its own ID
-    BLOOD_BANK_ID = os.getenv("BLOOD_BANK_ID", "")
-    HOSPITAL_NAME = os.getenv("HOSPITAL_NAME", "")
-    BLOOD_BANK_ADDRESS = os.getenv("BLOOD_BANK_ADDRESS", "")
-    BLOOD_BANK_CITY = os.getenv("BLOOD_BANK_CITY", "")
-    BLOOD_BANK_STATE = os.getenv("BLOOD_BANK_STATE", "")
-    BLOOD_BANK_PHONE = os.getenv("BLOOD_BANK_PHONE", "")
-    BLOOD_BANK_EMAIL = os.getenv("BLOOD_BANK_EMAIL", "")
-    BLOOD_BANK_LATITUDE = os.getenv("BLOOD_BANK_LATITUDE", "")
-    BLOOD_BANK_LONGITUDE = os.getenv("BLOOD_BANK_LONGITUDE", "")
+    BLOOD_BANK_ID = os.getenv("BLOOD_BANK_ID") or "kmc-hospital-mangalore-001"
+    BLOOD_BANK_NAME = os.getenv("BLOOD_BANK_NAME") or "KMC Blood Bank"
+    HOSPITAL_NAME = os.getenv("HOSPITAL_NAME") or "KMC Hospital Mangalore"
+    BLOOD_BANK_ADDRESS = (
+        os.getenv("BLOOD_BANK_ADDRESS") or "Light House Hill, Hampankatta"
+    )
+    BLOOD_BANK_CITY = os.getenv("BLOOD_BANK_CITY") or "Mangalore"
+    BLOOD_BANK_STATE = os.getenv("BLOOD_BANK_STATE") or "Karnataka"
+    BLOOD_BANK_PHONE = os.getenv("BLOOD_BANK_PHONE") or "+91 8972424897"
+    BLOOD_BANK_EMAIL = os.getenv("BLOOD_BANK_EMAIL") or "bloodbank@kmchospital.ac.in"
+    BLOOD_BANK_LATITUDE = os.getenv("BLOOD_BANK_LATITUDE") or "12.8800"
+    BLOOD_BANK_LONGITUDE = os.getenv("BLOOD_BANK_LONGITUDE") or "74.8640"
 

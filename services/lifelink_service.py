@@ -79,19 +79,39 @@ def initialize_blood_bank_profile():
     conn = get_connection()
     try:
         cursor = conn.cursor(dictionary=True)
-        cursor.execute("SELECT id FROM blood_bank_profile ORDER BY id LIMIT 1")
+        cursor.execute(
+            "SELECT id, blood_bank_id FROM blood_bank_profile ORDER BY id LIMIT 1"
+        )
         existing = cursor.fetchone()
-        if existing:
-            # Only overwrite blood_bank_id if it is currently blank
-            cursor.execute(
-                "UPDATE blood_bank_profile SET blood_bank_id=%s WHERE id=%s AND blood_bank_id=''",
-                (Config.BLOOD_BANK_ID, existing["id"]),
-            )
-            conn.commit()
-            return
-
         lat = float(Config.BLOOD_BANK_LATITUDE) if Config.BLOOD_BANK_LATITUDE else None
         lon = float(Config.BLOOD_BANK_LONGITUDE) if Config.BLOOD_BANK_LONGITUDE else None
+        values = (
+            Config.BLOOD_BANK_ID,
+            Config.BLOOD_BANK_NAME,
+            Config.HOSPITAL_NAME,
+            Config.BLOOD_BANK_EMAIL,
+            Config.BLOOD_BANK_PHONE,
+            Config.BLOOD_BANK_ADDRESS,
+            Config.BLOOD_BANK_CITY,
+            Config.BLOOD_BANK_STATE,
+            lat,
+            lon,
+        )
+
+        if existing:
+            if not existing["blood_bank_id"]:
+                cursor.execute(
+                    """
+                    UPDATE blood_bank_profile
+                    SET blood_bank_id=%s, blood_bank_name=%s, hospital_name=%s,
+                        email=%s, phone=%s, address=%s, city=%s, state=%s,
+                        latitude=%s, longitude=%s
+                    WHERE id=%s AND blood_bank_id=''
+                    """,
+                    values + (existing["id"],),
+                )
+                conn.commit()
+            return
 
         cursor.execute(
             """
@@ -100,18 +120,7 @@ def initialize_blood_bank_profile():
                  phone, address, city, state, latitude, longitude)
             VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)
             """,
-            (
-                Config.BLOOD_BANK_ID,
-                Config.ADMIN_USERNAME,          # placeholder; admin can update via UI
-                Config.HOSPITAL_NAME,
-                Config.BLOOD_BANK_EMAIL,
-                Config.BLOOD_BANK_PHONE,
-                Config.BLOOD_BANK_ADDRESS,
-                Config.BLOOD_BANK_CITY,
-                Config.BLOOD_BANK_STATE,
-                lat,
-                lon,
-            ),
+            values,
         )
         conn.commit()
     except Exception:
